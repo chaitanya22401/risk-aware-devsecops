@@ -189,7 +189,7 @@ def normalize_all_reports():
        dependency_findings = normalize_dependency_check(dependency_data)
        for finding in dependency_findings:
            finding["is_test_finding"] = False
-        all_findings.extend(dependency_findings)
+       all_findings.extend(dependency_findings)
 
     if gitleaks_data is not None:
         all_findings.extend(normalize_gitleaks(gitleaks_data))
