@@ -1,3 +1,4 @@
+
 name: DevSecOps Security Assessment
 
 on:
@@ -12,7 +13,7 @@ permissions:
 
 jobs:
   security-check:
-    name: Initialize Security Pipeline
+    name: Semgrep SAST Scan
     runs-on: ubuntu-latest
 
     steps:
@@ -29,3 +30,20 @@ jobs:
 
       - name: Run Initial Framework
         run: python src/main.py
+
+      - name: Install Semgrep
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install semgrep
+
+      - name: Run Semgrep SAST Scan
+        run: |
+          semgrep scan --config p/default --json --output semgrep-results.json . 
+
+      - name: Upload Semgrep Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-security-report
+          path: semgrep-results.json
+          if-no-files-found: warn
