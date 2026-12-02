@@ -1,0 +1,11 @@
+title = "Risk-Aware DevSecOps Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "demo-api-key"
+description = "Synthetic API key generated for security testing"
+regex = '''DEMO_API_KEY_[0-9]+=DEMO_(?P<secret>[A-F0-9]{24})'''
+secretGroup = 1
+keywords = ["DEMO_API_KEY"]
