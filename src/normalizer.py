@@ -139,7 +139,6 @@ def normalize_dependency_check(data):
 
     return findings
 
-
 def normalize_gitleaks(data):
     """Convert Gitleaks findings into the common format."""
 
@@ -149,10 +148,15 @@ def normalize_gitleaks(data):
         return findings
 
     for result in data:
+        rule_id = result.get("RuleID", "unknown")
+
+        # Identify synthetic test findings
+        is_test_finding = rule_id == "demo-api-key"
+
         findings.append({
             "scanner": "Gitleaks",
             "category": "Secret Scanning",
-            "title": result.get("RuleID", "Secret detected"),
+            "title": rule_id,
             "description": result.get("Description", ""),
             "severity": "HIGH",
             "source_severity": "NOT_PROVIDED",
@@ -160,11 +164,11 @@ def normalize_gitleaks(data):
             "line": result.get("StartLine"),
             "vulnerability_id": None,
             "commit": result.get("Commit", ""),
-            "fingerprint": result.get("Fingerprint", "")
+            "fingerprint": result.get("Fingerprint", ""),
+            "is_test_finding": is_test_finding
         })
 
     return findings
-
 
 def normalize_all_reports():
     """Read all scanner reports and consolidate findings."""
@@ -176,20 +180,40 @@ def normalize_all_reports():
     gitleaks_data = load_json(GITLEAKS_REPORT)
 
     if semgrep_data is not None:
-        all_findings.extend(normalize_semgrep(semgrep_data))
+        semgrep_findings = normalize_semgrep(semgrep_data)
+        for finding in semgrep_findings:
+            finding["is_test_finding"] = False
+        all_findings.extend(semgrep_findings)
 
     if dependency_data is not None:
-        all_findings.extend(
-            normalize_dependency_check(dependency_data)
-        )
+       dependency_findings = normalize_dependency_check(dependency_data)
+
+        for finding in dependency_findings:
+            finding["is_test_finding"] = False
+
+        all_findings.extend(dependency_findings)
+                )
 
     if gitleaks_data is not None:
         all_findings.extend(normalize_gitleaks(gitleaks_data))
+        
+    real_findings = [
+        finding for finding in all_findings
+        if not finding.get("is_test_finding", False)
+    ]
 
-    normalized_report = {
+    test_findings = [
+        finding for finding in all_findings
+        if finding.get("is_test_finding", False)
+   ]
+        normalized_report = {
         "project": "Risk-Aware DevSecOps",
         "generated_at": datetime.now(timezone.utc).isoformat(),
+
         "total_findings": len(all_findings),
+        "real_findings": len(real_findings),
+        "test_findings": len(test_findings),
+
         "findings": all_findings
     }
 
