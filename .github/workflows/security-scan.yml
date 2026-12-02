@@ -45,13 +45,14 @@ jobs:
         shell: bash
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-            run: |
-                if [ -z "$NVD_API_KEY" ]; then
-                  echo "::error::NVD_API_KEY is missing or unavailable"
-                  exit 1
-                else
-                  echo "NVD_API_KEY is configured and available"
-                fi
+        run: |
+          if [ -z "$NVD_API_KEY" ]; then
+            echo "NVD API key is missing"
+            exit 1
+          else
+            echo "NVD API key is configured"
+          fi
+
       # SCA - OWASP Dependency-Check
       - name: Run OWASP Dependency-Check
         uses: dependency-check/Dependency-Check_Action@main
@@ -60,7 +61,8 @@ jobs:
         with:
           project: "Risk-Aware DevSecOps"
           path: "."
-          format: "JSON"
+          format: "ALL"
+          out: "reports"
           args: >
             --enableExperimental
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
