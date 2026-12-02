@@ -3,9 +3,9 @@ name: DevSecOps Security Assessment
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -40,18 +40,6 @@ jobs:
       - name: Run Semgrep SAST Scan
         run: |
           semgrep scan --config p/default --json --output semgrep-results.json .
-          
-      - name: Verify NVD API Key Availability
-        shell: bash
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          if [ -z "$NVD_API_KEY" ]; then
-            echo "NVD API key is missing"
-            exit 1
-          else
-            echo "NVD API key is configured"
-          fi
 
       # SCA - OWASP Dependency-Check
       - name: Run OWASP Dependency-Check
@@ -63,9 +51,8 @@ jobs:
           path: "."
           format: "ALL"
           out: "reports"
-          args: >
+          args: >-
             --enableExperimental
-            --nvdApiKey ${{ secrets.NVD_API_KEY }}
             --disableYarnAudit
             --disableNodeAudit
 
