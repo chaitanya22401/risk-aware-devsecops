@@ -73,7 +73,17 @@ jobs:
             --report-format json \
             --report-path gitleaks-results.json \
             --exit-code 0
-
+            
+      - name: Check Scanner Report Files
+        if: always()
+        run: |
+          echo "Checking scanner reports..."
+          find . -type f \( \
+            -name "semgrep-results.json" -o \
+            -name "dependency-check-report.json" -o \
+            -name "gitleaks-results.json" \
+          \) -print
+      
       # Finding Normalization
       - name: Normalize Security Findings
         if: always()
