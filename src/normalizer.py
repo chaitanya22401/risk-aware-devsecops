@@ -193,9 +193,9 @@ def normalize_all_reports():
 
     if gitleaks_data is not None:
         all_findings.extend(normalize_gitleaks(gitleaks_data))
-         real_findings = [ 
-             finding for finding in all_findings
-             if not finding.get("is_test_finding", False)  ]
+        real_findings = [ 
+            finding for finding in all_findings
+        if not finding.get("is_test_finding", False)  ]
 
     test_findings = [
         finding for finding in all_findings
