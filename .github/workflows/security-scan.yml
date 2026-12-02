@@ -74,6 +74,20 @@ jobs:
             --report-path gitleaks-results.json \
             --exit-code 0
 
+      # Finding Normalization
+      - name: Normalize Security Findings
+        if: always()
+        run: python src/normalizer.py
+
+      # Upload Normalized Findings
+      - name: Upload Normalized Findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: normalized-security-report
+          path: reports/normalized-findings.json
+          if-no-files-found: warn
+
       # Upload Semgrep Report
       - name: Upload Semgrep Report
         if: always()
