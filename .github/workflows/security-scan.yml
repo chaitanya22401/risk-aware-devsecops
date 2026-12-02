@@ -65,14 +65,21 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           sudo install gitleaks /usr/local/bin/gitleaks
           gitleaks version
+      
+      # Generate Synthetic Test Credentials
+      - name: Generate Test Secrets
+        run: python src/generate_test_secrets.py
 
+      # Secret Scanning - Gitleaks
       - name: Run Gitleaks Secret Scan
         run: |
-          gitleaks git . \
+          gitleaks dir . \
+            --config .gitleaks/test-rules.toml \
             --redact \
             --report-format json \
             --report-path gitleaks-results.json \
             --exit-code 0
+
             
       - name: Check Scanner Report Files
         if: always()
