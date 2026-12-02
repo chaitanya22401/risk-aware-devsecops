@@ -40,7 +40,18 @@ jobs:
       - name: Run Semgrep SAST Scan
         run: |
           semgrep scan --config p/default --json --output semgrep-results.json .
-
+          
+      - name: Verify NVD API Key Availability
+        shell: bash
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+            run: |
+                if [ -z "$NVD_API_KEY" ]; then
+                  echo "::error::NVD_API_KEY is missing or unavailable"
+                  exit 1
+                else
+                  echo "NVD_API_KEY is configured and available"
+                fi
       # SCA - OWASP Dependency-Check
       - name: Run OWASP Dependency-Check
         uses: dependency-check/Dependency-Check_Action@main
