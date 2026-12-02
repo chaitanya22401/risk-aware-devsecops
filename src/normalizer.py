@@ -187,26 +187,21 @@ def normalize_all_reports():
 
     if dependency_data is not None:
        dependency_findings = normalize_dependency_check(dependency_data)
-
-        for finding in dependency_findings:
-            finding["is_test_finding"] = False
-
+       for finding in dependency_findings:
+           finding["is_test_finding"] = False
         all_findings.extend(dependency_findings)
-                )
 
     if gitleaks_data is not None:
         all_findings.extend(normalize_gitleaks(gitleaks_data))
-        
-    real_findings = [
-        finding for finding in all_findings
-        if not finding.get("is_test_finding", False)
-    ]
+         real_findings = [ 
+             finding for finding in all_findings
+             if not finding.get("is_test_finding", False)  ]
 
     test_findings = [
         finding for finding in all_findings
-        if finding.get("is_test_finding", False)
-   ]
-        normalized_report = {
+        if finding.get("is_test_finding", False)   ]
+  
+    normalized_report = {
         "project": "Risk-Aware DevSecOps",
         "generated_at": datetime.now(timezone.utc).isoformat(),
 
